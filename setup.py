@@ -1019,7 +1019,7 @@ def main(*args):
         patch_react_native_foojay_resolver()
         patch_sqlite_gradle_jcenter()
         patch_sqlite_rn_config()
-        patch_ffmpeg_kit_android_gradle()
+        #patch_ffmpeg_kit_android_gradle()
         log("Setup skip complete.")
         return
 
@@ -1032,7 +1032,7 @@ def main(*args):
     patch_react_native_foojay_resolver()
     patch_sqlite_gradle_jcenter()
     patch_sqlite_rn_config()
-    patch_ffmpeg_kit_android_gradle()
+    #patch_ffmpeg_kit_android_gradle()
     write_env_file()
     mark_setup_done()
 
