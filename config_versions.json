@@ -1,0 +1,221 @@
+{
+  "OS": {
+    "c9s": {
+      "os_name": "CentOS Stream",
+      "os_version": "9",
+      "setup_version": 5,
+      "cmdline_tools_build": "13114758",
+      "avd": {
+        "name": "lumina_api30",
+        "device": "pixel_4",
+        "system_image": "system-images;android-30;google_apis;x86_64"
+      },
+      "packages": {
+        "java_major": 17,
+        "dnf": [
+          "nodejs",
+          "npm",
+          "java-17-openjdk-devel",
+          "ruby",
+          "ruby-devel",
+          "gcc-c++",
+          "make",
+          "unzip",
+          "curl"
+        ],
+        "apt": [
+          "nodejs",
+          "npm",
+          "openjdk-17-jdk",
+          "ruby-full",
+          "build-essential",
+          "unzip",
+          "curl"
+        ],
+        "pacman": [
+          "nodejs",
+          "npm",
+          "jdk17-openjdk",
+          "ruby",
+          "base-devel",
+          "unzip",
+          "curl"
+        ],
+        "rpm": ["android-tools"],
+        "pip": [],
+        "sdk": [
+          "emulator",
+          "platforms;android-36",
+          "build-tools;36.0.0",
+          "platforms;android-30",
+          "system-images;android-30;google_apis;x86_64"
+        ],
+        "npm_ensure": [
+          "ffmpeg-kit-react-native",
+          "react-native-fs",
+          "react-native-image-picker"
+        ],
+        "brew": [],
+        "gem": [],
+        "pod": false
+      }
+    },
+    "c10s": {
+      "ver_snapshot": {
+        "wip": {
+          "os_name": "CentOS Stream",
+          "os_version": "10",
+          "setup_version": 5,
+          "cmdline_tools_build": "13114758",
+          "avd": {
+            "name": "lumina_api30",
+            "device": "pixel_4",
+            "system_image": "system-images;android-30;google_apis;x86_64"
+          },
+          "packages": {
+            "java_major": 21,
+            "dnf": [
+              "nodejs",
+              "npm",
+              "java-21-openjdk-devel",
+              "ruby",
+              "ruby-devel",
+              "gcc-c++",
+              "make",
+              "unzip",
+              "curl"
+            ],
+            "apt": [
+              "nodejs",
+              "npm",
+              "openjdk-21-jdk",
+              "ruby-full",
+              "build-essential",
+              "unzip",
+              "curl"
+            ],
+            "pacman": [
+              "nodejs",
+              "npm",
+              "jdk21-openjdk",
+              "ruby",
+              "base-devel",
+              "unzip",
+              "curl"
+            ],
+            "rpm": ["android-tools"],
+            "pip": [],
+            "sdk": [
+              "emulator",
+              "platforms;android-36",
+              "build-tools;36.0.0",
+              "platforms;android-30",
+              "system-images;android-30;google_apis;x86_64"
+            ],
+            "npm_ensure": [
+              "ffmpeg-kit-react-native",
+              "react-native-fs",
+              "react-native-image-picker"
+            ],
+            "brew": [],
+            "gem": [],
+            "pod": false
+          }
+        },
+        "stable_s_b_1": {
+          "os_name": "CentOS Stream",
+          "os_version": "10",
+          "setup_version": 5,
+          "cmdline_tools_build": "13114758",
+          "avd": {
+            "name": "lumina_api30",
+            "device": "pixel_4",
+            "system_image": "system-images;android-30;google_apis;x86_64"
+          },
+          "packages": {
+            "java_major": 21,
+            "dnf": [
+              "nodejs",
+              "npm",
+              "java-21-openjdk-devel",
+              "ruby",
+              "ruby-devel",
+              "gcc-c++",
+              "make",
+              "unzip",
+              "curl"
+            ],
+            "apt": [
+              "nodejs",
+              "npm",
+              "openjdk-21-jdk",
+              "ruby-full",
+              "build-essential",
+              "unzip",
+              "curl"
+            ],
+            "pacman": [
+              "nodejs",
+              "npm",
+              "jdk21-openjdk",
+              "ruby",
+              "base-devel",
+              "unzip",
+              "curl"
+            ],
+            "rpm": ["android-tools"],
+            "pip": [],
+            "sdk": [
+              "emulator",
+              "platforms;android-36",
+              "build-tools;36.0.0",
+              "platforms;android-30",
+              "system-images;android-30;google_apis;x86_64"
+            ],
+            "npm_ensure": [
+              "ffmpeg-kit-react-native",
+              "react-native-fs",
+              "react-native-image-picker"
+            ],
+            "brew": [],
+            "gem": [],
+            "pod": false
+          }
+        }
+      }
+    },
+    "darwin": {
+      "os_name": "Darwin",
+      "os_version": "",
+      "setup_version": 5,
+      "cmdline_tools_build": "13114758",
+      "avd": {
+        "name": "lumina_api30",
+        "device": "pixel_4",
+        "system_image": "system-images;android-30;google_apis;x86_64"
+      },
+      "packages": {
+        "java_major": 17,
+        "dnf": [],
+        "apt": [],
+        "pacman": [],
+        "rpm": [],
+        "pip": [],
+        "sdk": [],
+        "npm_ensure": [],
+        "brew": [
+          "node",
+          "ruby",
+          "cocoapods",
+          "watchman",
+          "curl",
+          "unzip",
+          "python",
+          "ripgrep"
+        ],
+        "gem": ["bundler"],
+        "pod": true
+      }
+    }
+  }
+}
