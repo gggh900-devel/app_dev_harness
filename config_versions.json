@@ -6,7 +6,7 @@
       "setup_version": 5,
       "cmdline_tools_build": "13114758",
       "avd": {
-        "name": "lumina_api30",
+        "name": "helloworld",
         "device": "pixel_4",
         "system_image": "system-images;android-30;google_apis;x86_64"
       },
@@ -68,7 +68,7 @@
           "setup_version": 5,
           "cmdline_tools_build": "13114758",
           "avd": {
-            "name": "lumina_api30",
+            "name": "helloworld",
             "device": "pixel_4",
             "system_image": "system-images;android-30;google_apis;x86_64"
           },
@@ -128,7 +128,7 @@
           "setup_version": 5,
           "cmdline_tools_build": "13114758",
           "avd": {
-            "name": "lumina_api30",
+            "name": "helloworld",
             "device": "pixel_4",
             "system_image": "system-images;android-30;google_apis;x86_64"
           },
@@ -190,7 +190,7 @@
       "setup_version": 5,
       "cmdline_tools_build": "13114758",
       "avd": {
-        "name": "lumina_api30",
+        "name": "helloworld",
         "device": "pixel_4",
         "system_image": "system-images;android-30;google_apis;x86_64"
       },

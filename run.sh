@@ -116,11 +116,11 @@ if [[ -n "$MOUNT_SIZE" ]]; then
     echo "Unsupported --mount_size: $MOUNT_SIZE (use e.g. 64G, 512M, 64GB, 512MB)"
     exit 1
   fi
-  MOUNT_SDCARD_IMG="/tmp/luminconv_mount_${MOUNT_SIZE_NORM}.img"
+  MOUNT_SDCARD_IMG="/tmp/helloworld_mount_${MOUNT_SIZE_NORM}.img"
 fi
 
-AVD_NAME="${AVD_NAME:-lumina_api30}"
-ANDROID_PKG="${ANDROID_PKG:-com.luminammconvtmp}"
+AVD_NAME="${AVD_NAME:-helloworld}"
+ANDROID_PKG="${ANDROID_PKG:-com.helloworld}"
 ANDROID_ACTIVITY="${ANDROID_ACTIVITY:-.MainActivity}"
 
 function is_apple_host() {

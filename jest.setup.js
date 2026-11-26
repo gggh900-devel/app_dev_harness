@@ -10,15 +10,6 @@ jest.mock('@react-native-documents/picker', () => ({
   isErrorWithCode: jest.fn(() => false),
 }));
 
-jest.mock('ffmpeg-kit-react-native', () => ({
-  FFmpegKit: {
-    execute: jest.fn(() =>
-      Promise.resolve({getReturnCode: jest.fn(() => Promise.resolve(0))}),
-    ),
-  },
-  ReturnCode: {isSuccess: jest.fn(() => true)},
-}));
-
 jest.mock('react-native-fs', () => ({
   DocumentDirectoryPath: '/tmp/documents',
 }));

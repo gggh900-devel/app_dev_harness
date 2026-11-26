@@ -95,8 +95,8 @@ function job_ios() {
   )
 
   xcodebuild \
-    -workspace "$ROOT/ios/LuminaMMConvTmp.xcworkspace" \
-    -scheme LuminaMMConvTmp \
+    -workspace "$ROOT/ios/helloworld.xcworkspace" \
+    -scheme helloworld \
     -configuration Release \
     -sdk iphonesimulator \
     -derivedDataPath "$ROOT/build/derived-ios" \

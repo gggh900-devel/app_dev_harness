@@ -113,11 +113,11 @@ if MOUNT_SIZE != "":
             % MOUNT_SIZE
         )
         sys.exit(1)
-    MOUNT_SDCARD_IMG = "/tmp/luminconv_mount_%s.img" % MOUNT_SIZE_NORM
+    MOUNT_SDCARD_IMG = "/tmp/helloworld_mount_%s.img" % MOUNT_SIZE_NORM
 
-AVD_NAME = os.environ["AVD_NAME"] if "AVD_NAME" in os.environ else "lumina_api30"
+AVD_NAME = os.environ["AVD_NAME"] if "AVD_NAME" in os.environ else "helloworld"
 ANDROID_PKG = (
-    os.environ["ANDROID_PKG"] if "ANDROID_PKG" in os.environ else "com.luminammconvtmp"
+    os.environ["ANDROID_PKG"] if "ANDROID_PKG" in os.environ else "com.helloworld"
 )
 ANDROID_ACTIVITY = (
     os.environ["ANDROID_ACTIVITY"] if "ANDROID_ACTIVITY" in os.environ else ".MainActivity"
