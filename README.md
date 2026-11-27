@@ -1,7 +1,6 @@
 # app_dev_harness
 
-Bare React Native (Option B) boilerplate for a media conversion app with:
-helloworld basic function. => Launch app and show HelloWorld. 
+Bare React Native (Option B) boilerplate helloworld basic function. => Launch app and show HelloWorld. 
 
 ## Local Run
 
