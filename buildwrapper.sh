@@ -2,8 +2,8 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BUILD_SCRIPT="$SCRIPT_DIR/build.sh"
-SETUP_SCRIPT="$SCRIPT_DIR/setup.sh"
+BUILD_SCRIPT="$SCRIPT_DIR/build.py"
+SETUP_SCRIPT="$SCRIPT_DIR/setup.py"
 LOG_DIR="$PWD/log"
 FILENAME="$(basename "$BUILD_SCRIPT")"
 
