@@ -2,38 +2,97 @@
 
 Bare React Native (Option B) boilerplate helloworld basic function. => Launch app and show HelloWorld. 
 
-## Local Run
+## Step-by-step
 
-Fresh CentOS (or other Linux) host → Android emulator → app running:
+You type `./setup.sh` then `./run.sh android|ios`. That `run.sh` run performs Build, then either Launch on device or Launch on emulator.
 
-```sh
-cd /path/to/app_dev_harness
-./setup.sh
-./run.sh android
-```
+<table>
+<tr>
+<th align="center">Step</th>
+<th align="center">Android (Linux)</th>
+<th align="center">iOS (macOS + Xcode)</th>
+</tr>
+<tr>
+<td align="center">Setup</td>
+<td align="center"><code>cd /path/to/lumina_mm_conv</code> (enter repo)</td>
+<td align="center"><code>cd /path/to/lumina_mm_conv</code> (enter repo)</td>
+</tr>
+<tr>
+<td align="center"></td>
+<td align="center"><code>./setup.sh</code> (install Node/JDK/Ruby, Android SDK + emulator, create AVD <code>lumina_api30</code>, <code>npm install</code>, write <code>.setup.env</code>)</td>
+<td align="center"><code>./setup.sh</code> (install Node/JDK/Ruby, Homebrew/CocoaPods, check Xcode, <code>npm install</code>, write <code>.setup.env</code>)</td>
+</tr>
+<tr>
+<td align="center">Build</td>
+<td align="center"><code>./build.sh android</code> (run Android build job only)</td>
+<td align="center"><code>./build.sh ios</code> (run iOS build job only)</td>
+</tr>
+<tr>
+<td align="center">Launch on device</td>
+<td align="center"><code>adb devices</code> (list connected devices)</td>
+<td align="center"><code>xcrun xctrace list devices</code> (basic status)</td>
+</tr>
+<tr>
+<td align="center"></td>
+<td align="center"><code>npm run android -- --no-packager --deviceId &lt;id&gt;</code> (install and launch on USB device)</td>
+<td align="center"><code>xcrun devicectl list devices --json-output /tmp/d.json</code> (write CoreDevice JSON)</td>
+</tr>
+<tr>
+<td align="center"></td>
+<td align="center"></td>
+<td align="center"><code>jq -r '…' /tmp/d.json</code> (advanced status: name, udid, <code>tunnelState</code>, <code>transportType</code>; USB =&gt; <code>wired</code>, network =&gt; <code>localNetwork</code>; full filter below)</td>
+</tr>
+<tr>
+<td align="center"></td>
+<td align="center"></td>
+<td align="center"><code>npm run ios -- --udid &lt;udid&gt;</code> (install and launch on USB device; same on MacBook)</td>
+</tr>
+<tr>
+<td align="center">Launch on emulator</td>
+<td align="center"><code>emulator -avd lumina_api30 ...</code> (start AVD and wait for boot)</td>
+<td align="center"><code>xcrun simctl boot &lt;udid&gt;</code> (boot iPhone Simulator)</td>
+</tr>
+<tr>
+<td align="center"></td>
+<td align="center"><code>npm run android -- --no-packager</code> (install and launch on emulator)</td>
+<td align="center"><code>open -a Simulator</code> (open Simulator app)</td>
+</tr>
+<tr>
+<td align="center"></td>
+<td align="center"></td>
+<td align="center"><code>npm run ios</code> (install and launch on simulator)</td>
+</tr>
+</table>
 
-What those two commands do:
+Bare `./build.sh` (no args) runs lint, typecheck, test, **android and ios** (both platforms). Use `./build.sh android` or `./build.sh ios` for one platform only.
 
-1. `./setup.sh` — installs Node/JDK/Ruby tooling, Android SDK + platform-tools + emulator, creates AVD `lumina_api30`, runs `npm install`, writes `.setup.env`.
-2. `./run.sh android` — runs `./build.sh` (loads `.setup.env` automatically), starts AVD `lumina_api30` when no USB device is present, launches the app with `npm run android`.
+What those commands do:
 
-iOS (macOS + Xcode only):
+1. **Setup** (`cd` / `./setup.sh`) — enter repo; install Node/JDK/Ruby tooling; Android SDK + emulator and AVD `lumina_api30` on Linux; on macOS also Homebrew/CocoaPods/Xcode checks; `npm install`; write `.setup.env`.
+2. **Build** (`./build.sh android` / `./build.sh ios`) — platform-specific jobs. Bare `./build.sh` applies to **both** (full suite: lint, typecheck, test, android, ios; android skipped on macOS; ios skipped without Xcode). Loads `.setup.env` when present.
+3. **Launch on device** — Android: `adb devices` then `npm run android -- --no-packager --deviceId <id>`. iOS: `xcrun xctrace list devices` (basic status); then `xcrun devicectl list devices --json-output /tmp/d.json` and `jq -r '.result.devices[] | "\(.deviceProperties.name)\tudid=\(.hardwareProperties.udid)\t\(.connectionProperties.tunnelState)\t\(.connectionProperties.transportType)"' /tmp/d.json` (advanced status: USB => `wired`, network/wireless => `localNetwork`); then `npm run ios -- --udid <udid>`.
+4. **Launch on emulator** — Android: `emulator -avd lumina_api30 ...` then `npm run android -- --no-packager`. iOS: `xcrun simctl boot <udid>`, `open -a Simulator`, then `npm run ios`.
 
-```sh
-cd /path/to/app_dev_harness
-./setup.sh
-./run.sh ios
-```
+| | `./setup.sh` | `./run.sh` | `./build.sh` | `./buildwrapper.sh` |
+|---|---|---|---|---|
+| Setup | yes | no | no | yes |
+| Build | no | yes | yes | yes |
+| Emulator / device | no | yes | no | no |
+| Launch | no | yes | no | yes |
+| Log file | no | no | no | yes |
+| Step-by-step path? | yes | yes | yes | no |
 
-| | Local run (documented) | `./buildwrapper.sh` |
-|---|---|---|
-| Commands | `./setup.sh` then `./run.sh android` or `./run.sh ios` | `./buildwrapper.sh` alone |
-| Setup | you run `./setup.sh` once | re-runs `./setup.sh` every time |
-| Build | `./run.sh` → `./build.sh` | `./build.sh` |
-| Emulator / device | yes (`run.sh`: USB or AVD / simulator) | no |
-| Launch | `npm run android` / `npm run ios` via `run.sh` | `npm run android` / `npm run ios` directly |
-| Log file | no | yes (`log/build.sh-*.log`) |
-| Local run path? | yes | no |
+## Sideloading persistence info
+
+For why Debug sideloads break after Metro stop/disconnect and how to leave a lasting install on device, see [README_ADVANCED.md](./README_ADVANCED.md).
+
+## Developer guide / info
+
+For project structure, modules, and local development notes, see [developer.md](./developer.md).
+
+## Glossary term
+
+For shared terminology used in this project, see [Glossary / Terms](./developer.md#glossary--terms).
 
 ## Quick Testing
 
@@ -72,3 +131,5 @@ iOS (App Store):
 Workflow file: `.github/workflows/mobile-build.yml`
 - `android` job on `ubuntu-latest` builds debug APK
 - `ios` job on `macos-latest` installs pods and builds simulator target
+
+
