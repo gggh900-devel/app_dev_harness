@@ -4,7 +4,7 @@ Bare React Native (Option B) boilerplate helloworld basic function. => Launch ap
 
 ## Step-by-step
 
-You type `./setup.sh` then `./run.sh android|ios`. That `run.sh` run performs Build, then either Launch on device or Launch on emulator.
+You type `./setup.py` to install toolchain and ./build.py to build the project and then `./run.sh android|ios`.
 
 <table>
 <tr>
