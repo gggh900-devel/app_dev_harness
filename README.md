@@ -1,10 +1,7 @@
 # app_dev_harness
 
 Bare React Native (Option B) boilerplate for a media conversion app with:
-- media browse button
-- conversion format dropdown (`audio-*` and `video-*`)
-- convert action
-- background convert action (initial placeholder flow)
+helloworld basic function.
 
 ## Local Run
 
