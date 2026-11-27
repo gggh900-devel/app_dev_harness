@@ -1,4 +1,4 @@
-# Lumina MM Converter
+# app_dev_harness
 
 Bare React Native (Option B) boilerplate for a media conversion app with:
 - media browse button
