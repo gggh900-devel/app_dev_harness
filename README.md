@@ -14,8 +14,8 @@ See below for details on usage:
 </tr>
 <tr>
 <td align="center">Setup</td>
-<td align="center"><code>cd /path/to/lumina_mm_conv</code> (enter repo)</td>
-<td align="center"><code>cd /path/to/lumina_mm_conv</code> (enter repo)</td>
+<td align="center"><code>cd /path/to/project</code> (enter repo)</td>
+<td align="center"><code>cd /path/to/project</code> (enter repo)</td>
 </tr>
 <tr>
 <td align="center"></td>
