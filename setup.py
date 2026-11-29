@@ -340,7 +340,7 @@ def is_setup_already_done():
     #
 
     if CONFIG_OS_KEY in ("c9s", "c10s"):
-        for pkg in ("ffmpeg-kit-react-native", "react-native-fs", "react-native-image-picker"):
+        for pkg in ("react-native-fs", "react-native-image-picker"):
             if not os.path.isdir(os.path.join(ROOT, "node_modules", pkg)):
                 return False
     expected = compute_setup_key()
@@ -781,6 +781,7 @@ def install_linux_packages():
 #   None - writes ROOT/.setup.env
 #
 def write_env_file():
+    global JAVA_HOME
     if CONFIG_OS_KEY == "darwin":
 
         #
@@ -802,6 +803,57 @@ def write_env_file():
             + "/.setup.env (Android skipped)."
         )
         return
+
+    #
+    # Resolve JAVA_HOME on skip and full setup paths.
+    # Skip path never enters install_linux_packages.
+    # Enforce JDK_VERSION before writing .setup.env.
+    #
+
+    if (not os.environ.get("JAVA_HOME")) or (
+        not os.access(
+            os.path.join(os.environ.get("JAVA_HOME", ""), "bin", "javac"), os.X_OK
+        )
+    ):
+        javac_path = shutil.which("javac") or ""
+        if javac_path == "":
+            print("[setup] javac not found")
+            sys.exit(1)
+        JAVA_HOME = os.path.dirname(os.path.dirname(os.path.realpath(javac_path)))
+        os.environ["JAVA_HOME"] = JAVA_HOME
+    else:
+        JAVA_HOME = os.environ["JAVA_HOME"]
+    ver_out = subprocess.check_output(
+        [os.path.join(JAVA_HOME, "bin", "javac"), "-version"],
+        stderr=subprocess.STDOUT,
+        text=True,
+    ).strip()
+    major = re.sub(r".* ([0-9]+).*", r"\1", ver_out, count=1)
+    if major != JDK_VERSION:
+        candidates = [f"/usr/lib/jvm/java-{JDK_VERSION}-openjdk"]
+        candidates.extend(sorted(glob.glob(f"/usr/lib/jvm/java-{JDK_VERSION}-openjdk-*")))
+        candidates.append(f"/usr/lib/jvm/java-{JDK_VERSION}")
+        candidates.extend(sorted(glob.glob(f"/usr/lib/jvm/jdk-{JDK_VERSION}*")))
+        for candidate in candidates:
+            if os.access(os.path.join(candidate, "bin", "javac"), os.X_OK):
+                JAVA_HOME = candidate
+                os.environ["JAVA_HOME"] = JAVA_HOME
+                ver_out = subprocess.check_output(
+                    [os.path.join(JAVA_HOME, "bin", "javac"), "-version"],
+                    stderr=subprocess.STDOUT,
+                    text=True,
+                ).strip()
+                major = re.sub(r".* ([0-9]+).*", r"\1", ver_out, count=1)
+                break
+    if major != JDK_VERSION:
+        print(
+            "[setup] java_major "
+            + JDK_VERSION
+            + " required; found "
+            + (major if major else "unknown")
+        )
+        sys.exit(1)
+    os.environ["PATH"] = JAVA_HOME + "/bin:" + os.environ.get("PATH", "")
 
     with open(os.path.join(ROOT, ".setup.env"), "w") as f:
         f.write('export ANDROID_HOME="' + ANDROID_HOME + '"\n')
@@ -954,47 +1006,6 @@ def patch_sqlite_rn_config():
         with open(cfg, "w") as f:
             f.write(text)
 
-
-#
-# input:
-#   None - no parameters
-# output:
-#   None - patches ffmpeg-kit android build.gradle or no-ops
-#
-def patch_ffmpeg_kit_android_gradle():
-    f = os.path.join(ROOT, "node_modules", "ffmpeg-kit-react-native", "android", "build.gradle")
-    if not os.path.isfile(f):
-        return
-
-    with open(f, "r") as fh:
-        text = fh.read()
-
-    if not re.search(r"flatDir\s*\{[^}]*app/libs", text):
-        log("Patching ffmpeg-kit-react-native android/build.gradle flatDir -> app/libs.")
-        text = re.sub(
-            r"repositories \{\n  mavenCentral\(\)\n  google\(\)",
-            "repositories {\n  flatDir {\n"
-            '    dirs "${rootProject.projectDir}/app/libs"\n'
-            "  }\n  mavenCentral()\n  google()",
-            text,
-            count=1,
-            flags=re.S,
-        )
-
-    if re.search(r"com\.arthenica:ffmpeg-kit-", text):
-        log("Patching ffmpeg-kit-react-native android/build.gradle to local full-gpl aar.")
-        text = re.sub(
-            r"implementation 'com\.arthenica:ffmpeg-kit-' \+ "
-            r"safePackageName\(safeExtGet\('ffmpegKitPackage', 'https'\)\) \+ ':' \+ "
-            r"safePackageVersion\(safeExtGet\('ffmpegKitPackage', 'https'\)\)",
-            "implementation(name: 'ffmpeg-kit-full-gpl', ext: 'aar')",
-            text,
-        )
-
-    with open(f, "w") as fh:
-        fh.write(text)
-
-
 #
 # input:
 #   args - CLI arguments forwarded to parse_setup_args
@@ -1024,7 +1035,6 @@ def main(*args):
         patch_react_native_foojay_resolver()
         patch_sqlite_gradle_jcenter()
         patch_sqlite_rn_config()
-        #patch_ffmpeg_kit_android_gradle()
         log("Setup skip complete.")
         return
 
@@ -1037,7 +1047,6 @@ def main(*args):
     patch_react_native_foojay_resolver()
     patch_sqlite_gradle_jcenter()
     patch_sqlite_rn_config()
-    #patch_ffmpeg_kit_android_gradle()
     write_env_file()
     mark_setup_done()
 

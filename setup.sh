@@ -179,7 +179,7 @@ function is_setup_already_done() {
   case "$CONFIG_OS_KEY" in
     c9s|c10s)
       local pkg
-      for pkg in ffmpeg-kit-react-native react-native-fs react-native-image-picker; do
+      for pkg in react-native-fs react-native-image-picker; do
         [[ -d "${ROOT}/node_modules/${pkg}" ]] || return 1
       done
       ;;
@@ -653,21 +653,6 @@ function patch_sqlite_rn_config() {
   fi
 }
 
-function patch_ffmpeg_kit_android_gradle() {
-  local f="${ROOT}/node_modules/ffmpeg-kit-react-native/android/build.gradle"
-  [[ -f "$f" ]] || return 0
-
-  if ! grep -Eq 'flatDir[[:space:]]*\{[^}]*app/libs' "$f"; then
-    log "Patching ffmpeg-kit-react-native android/build.gradle flatDir -> app/libs."
-    perl -0pi -e 's/repositories \{\n  mavenCentral\(\)\n  google\(\)/repositories {\n  flatDir {\n    dirs "\${rootProject.projectDir}\/app\/libs"\n  }\n  mavenCentral()\n  google()/s' "$f"
-  fi
-
-  if grep -Eq "com\.arthenica:ffmpeg-kit-" "$f"; then
-    log "Patching ffmpeg-kit-react-native android/build.gradle to local full-gpl aar."
-    perl -0pi -e "s/implementation 'com\\.arthenica:ffmpeg-kit-' \\+ safePackageName\\(safeExtGet\\('ffmpegKitPackage', 'https'\\)\\) \\+ ':' \\+ safePackageVersion\\(safeExtGet\\('ffmpegKitPackage', 'https'\\)\\)/implementation(name: 'ffmpeg-kit-full-gpl', ext: 'aar')/g" "$f"
-  fi
-}
-
 function main() {
   parse_setup_args "$@"
   load_config
@@ -690,7 +675,6 @@ function main() {
     patch_react_native_foojay_resolver
     patch_sqlite_gradle_jcenter
     patch_sqlite_rn_config
-    patch_ffmpeg_kit_android_gradle
     log "Setup skip complete."
     return 0
   fi
@@ -708,7 +692,6 @@ function main() {
   patch_react_native_foojay_resolver
   patch_sqlite_gradle_jcenter
   patch_sqlite_rn_config
-  patch_ffmpeg_kit_android_gradle
   write_env_file
   mark_setup_done
 
