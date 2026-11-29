@@ -1,0 +1,11 @@
+ D android/app/src/main/java/com/helloworld_app_dev/MainActivity.kt
+ D android/app/src/main/java/com/helloworld_app_dev/MainApplication.kt
+ D ios/helloworld_app_dev.xcodeproj/project.pbxproj
+ D ios/helloworld_app_dev.xcodeproj/xcshareddata/xcschemes/helloworld_app_dev.xcscheme
+ D ios/helloworld_app_dev/AppDelegate.swift
+ D ios/helloworld_app_dev/Images.xcassets/AppIcon.appiconset/Contents.json
+ D ios/helloworld_app_dev/Images.xcassets/Contents.json
+ D ios/helloworld_app_dev/Info.plist
+ D ios/helloworld_app_dev/LaunchScreen.storyboard
+ D ios/helloworld_app_dev/PrivacyInfo.xcprivacy
+

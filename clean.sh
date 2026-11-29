@@ -11,8 +11,12 @@ usage() {
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --android)
+    --android) 
       DO_ANDROID=1
+      shift
+      ;;
+    --ios)
+      DO_IOS=1
       shift
       ;;
     -h|--help)
@@ -27,9 +31,20 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-if [[ "$DO_ANDROID" -ne 1 ]]; then
-  usage
-  exit 1
+
+# No command-line parameter leaves both flags unset.
+# Darwin selects the same flag --ios sets.
+# Any other OS selects the same flag --android sets.
+
+if [[ "$DO_ANDROID" -eq 0 && "$DO_IOS" -eq 0 ]]; then
+  case "$(uname -s)" in
+    Darwin)
+      DO_IOS=1
+      ;;
+    *)
+      DO_ANDROID=1
+      ;;
+  esac
 fi
 
 rm_path() {
@@ -41,6 +56,8 @@ rm_path() {
     echo "[clean] skip (missing): $p"
   fi
 }
+
+if [[ "$DO_ANDROID" -eq 1 ]]; then
 
 echo "[clean] Full Android build cleanup under $ROOT"
 
@@ -65,3 +82,21 @@ done < <(
 )
 
 echo "[clean] Android cleanup done."
+
+
+fi
+
+if [[ "$DO_IOS" -eq 1 ]]; then
+
+  # Remove the iOS outputs this repo's build writes.
+  # derived-ios is the xcodebuild derivedDataPath.
+  # build/bin/ios holds the copied .app, and ios/build holds generated iOS files.
+
+  echo "[clean] Full iOS build cleanup under $ROOT"
+  rm_path "$ROOT/build/derived-ios"
+  rm_path "$ROOT/build/bin/ios"
+  rm_path "$ROOT/ios/build"
+  echo "[clean] iOS cleanup done."
+
+fi
+

@@ -12,12 +12,12 @@ function App() {
 
   return (
 
-    // Place the label in one view with no style or handler.
+    // Place the label on a white view so the black text stays visible.
     // The text node is the only child.
     // No list, picker, or native module is mounted.
 
-    <View>
-      <Text>helloworld</Text>
+    <View style={{backgroundColor: 'white'}}>
+      <Text style={{color: 'black'}}>helloworld</Text>
     </View>
   );
 }
