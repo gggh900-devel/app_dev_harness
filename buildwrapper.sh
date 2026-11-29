@@ -19,6 +19,6 @@ if [[ $idx -eq $LIMIT ]] ; then exit 1; fi
 
 for i in setup build run ; do
     [[ -f $i-$idx.log ]] && exit 1 
-    echo ./$i.py 2>&1 | tee log/$i-$idx.log
+     ./$i.py 2>&1 | tee log/$i-$idx.log
     [[ $? -eq 0 ]] || exit 1
 done
