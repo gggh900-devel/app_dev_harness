@@ -7,8 +7,8 @@ Idempotent host bootstrap for app_dev_harness.
 - Matches the host OS to `config_versions.json` (`c9s` / `c10s` / `darwin`).
 - Installs OS packages (Node, JDK, Ruby, build tools, etc.).
 - Installs Android cmdline-tools, SDK packages, platform-tools (zip mode), and creates AVD `helloworld_app_dev`.
-- Runs `npm install` and ensures native modules (`ffmpeg-kit-react-native`, `react-native-fs`, `react-native-image-picker`).
-- Applies dependency patches (Foojay resolver, SQLite, FFmpeg Kit AAR).
+- Runs `npm install` and ensures native modules (`react-native-fs`, `react-native-image-picker`).
+- Applies dependency patches (Foojay resolver, SQLite).
 - Writes `.setup.env` and `.setup.stamp`.
 
 ## Idempotency

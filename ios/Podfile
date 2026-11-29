@@ -17,12 +17,6 @@ end
 target 'LuminaMMConvTmp' do
   config = use_native_modules!
 
-  # Local full-gpl xcframework mirror (replaces discontinued CocoaPods binary).
-  # RN package is NOT autolinked on iOS (see react-native.config.js) so this is
-  # the sole ffmpeg-kit-react-native source — avoids the duplicate-source error.
-  pod 'ffmpeg-kit-ios-full-gpl', :podspec => './ffmpeg-kit-ios-full-gpl.podspec'
-  pod 'ffmpeg-kit-react-native/full-gpl', :path => '../node_modules/ffmpeg-kit-react-native'
-
   use_react_native!(
     :path => config[:reactNativePath],
     # An absolute path to your application root.
