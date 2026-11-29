@@ -113,11 +113,11 @@ if MOUNT_SIZE != "":
             % MOUNT_SIZE
         )
         sys.exit(1)
-    MOUNT_SDCARD_IMG = "/tmp/luminconv_mount_%s.img" % MOUNT_SIZE_NORM
+    MOUNT_SDCARD_IMG = "/tmp/app_dev_harness_mount_%s.img" % MOUNT_SIZE_NORM
 
-AVD_NAME = os.environ["AVD_NAME"] if "AVD_NAME" in os.environ else "lumina_api30"
+AVD_NAME = os.environ["AVD_NAME"] if "AVD_NAME" in os.environ else "helloworld_app_dev"
 ANDROID_PKG = (
-    os.environ["ANDROID_PKG"] if "ANDROID_PKG" in os.environ else "com.luminammconvtmp"
+    os.environ["ANDROID_PKG"] if "ANDROID_PKG" in os.environ else "com.app_dev_harness"
 )
 ANDROID_ACTIVITY = (
     os.environ["ANDROID_ACTIVITY"] if "ANDROID_ACTIVITY" in os.environ else ".MainActivity"
@@ -214,7 +214,7 @@ def start_android_emulator_if_needed():
                 )
             emu_extra = ["-sdcard", MOUNT_SDCARD_IMG]
 
-        # nohup emulator ... >/tmp/luminconv_emulator.log 2>&1 &
+        # nohup emulator ... >/tmp/app_dev_harness_emulator.log 2>&1 &
         # Same flags as run.sh including optional emu_extra sdcard
         # Then wait with the same timeout/adb until loops
 
@@ -222,7 +222,7 @@ def start_android_emulator_if_needed():
             [
                 "bash",
                 "-c",
-                'nohup emulator -avd "$1" -no-snapshot -gpu "$2" -no-boot-anim "${@:3}" >/tmp/luminconv_emulator.log 2>&1 &',
+                'nohup emulator -avd "$1" -no-snapshot -gpu "$2" -no-boot-anim "${@:3}" >/tmp/app_dev_harness_emulator.log 2>&1 &',
                 "bash",
                 AVD_NAME,
                 EMU_GPU if EMU_GPU != "" else "swiftshader_indirect",
@@ -302,7 +302,7 @@ def ensure_metro():
         return
     print("Starting Metro in background...")
 
-    # nohup npm start -- --port 8081 >/tmp/luminconv_metro.log 2>&1 &
+    # nohup npm start -- --port 8081 >/tmp/app_dev_harness_metro.log 2>&1 &
     # Then the same timeout 90 until curl|grep packager-status loop
     # Fails the script if timeout exits non-zero
 
@@ -310,7 +310,7 @@ def ensure_metro():
         [
             "bash",
             "-c",
-            "nohup npm start -- --port 8081 >/tmp/luminconv_metro.log 2>&1 &",
+            "nohup npm start -- --port 8081 >/tmp/app_dev_harness_metro.log 2>&1 &",
         ],
         check=True,
     )

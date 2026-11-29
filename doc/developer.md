@@ -1,4 +1,4 @@
-# Developer Guide — dev_app_harness
+# Developer Guide — app_dev_harness
 
 ## 1. Project Introduction
 
@@ -110,7 +110,7 @@ project talks to Android targets:
 
 - **Device/emulator detection**: `run.sh` calls `adb devices` to decide between a
   connected **USB physical device** (preferred) and booting the emulator AVD
-  (`lumina_api30`); a detected USB device is passed via
+  (`helloworld_app_dev`); a detected USB device is passed via
   `npm run android -- --deviceId <id>`.
 - **App install**: debug/release APKs are installed with `adb install`
   (see `README.md`).
@@ -123,7 +123,7 @@ tooling (CocoaPods) from the repo `Gemfile`:
 
 - `bundle install` — install the pinned Ruby gems (CocoaPods, etc.).
 - `bundle exec pod install` — install the iOS native pods into the Xcode
-  workspace (`ios/LuminaMMConvTmp.xcworkspace`).
+  workspace (`ios/app_dev_harness.xcworkspace`).
 - Then `npm run ios` builds/launches. iOS build/launch requires **macOS +
   Xcode** and is skipped automatically on Linux (`build.sh` / `run.sh` guard on
   `xcodebuild`).
@@ -154,7 +154,7 @@ tooling (CocoaPods) from the repo `Gemfile`:
 .
 ├── App.tsx                 # Root React component: picker, format dropdown, convert queue
 ├── index.js                # AppRegistry entry (registers App under app.json name)
-├── app.json                # App name / displayName (LuminaMMConvTmp / luminconv)
+├── app.json                # App name / displayName (app_dev_harness / app_dev_harness)
 ├── package.json            # Dependencies + npm scripts
 ├── package-lock.json       # Locked dependency graph (used by npm ci)
 ├── tsconfig.json           # TypeScript config
@@ -206,13 +206,13 @@ android/
 **`ios/`** — native iOS (Xcode)
 ```
 ios/
-├── LuminaMMConvTmp/                 # App sources & resources
+├── app_dev_harness/                 # App sources & resources
 │   ├── AppDelegate.swift
 │   ├── Info.plist
 │   ├── PrivacyInfo.xcprivacy
 │   ├── LaunchScreen.storyboard
 │   └── Images.xcassets
-├── LuminaMMConvTmp.xcodeproj/       # Xcode project (project.pbxproj)
+├── app_dev_harness.xcodeproj/       # Xcode project (project.pbxproj)
 ├── Podfile                          # CocoaPods native dependencies
 └── .xcode.env                       # Xcode build environment
 ```
@@ -238,7 +238,7 @@ ios/
 | APK | Android application package; the installable debug or release build artifact. | Android |
 | App Registry | React Native entry that registers the root component under the `app.json` name. | both |
 | App Store | Apple’s iOS distribution store for shipping and discovering apps. | iOS |
-| AVD | Android Virtual Device; local emulator image (e.g. `lumina_api30`) when no USB device is present. | Android |
+| AVD | Android Virtual Device; local emulator image (e.g. `helloworld_app_dev`) when no USB device is present. | Android |
 | Babel | JavaScript transpiler; this project uses the React Native Babel preset via `babel.config.js`. | both |
 | Bare React Native | Non-Expo workflow with full ownership of native `android/` and `ios/` projects. | both |
 | CocoaPods | iOS native dependency manager; installs pods from the `Podfile` into the Xcode workspace. | iOS |

@@ -251,9 +251,9 @@ def job_ios():
         [
             "xcodebuild",
             "-workspace",
-            os.path.join(ROOT, "ios", "LuminaMMConvTmp.xcworkspace"),
+            os.path.join(ROOT, "ios", "app_dev_harness.xcworkspace"),
             "-scheme",
-            "LuminaMMConvTmp",
+            "app_dev_harness",
             "-configuration",
             "Release",
             "-sdk",

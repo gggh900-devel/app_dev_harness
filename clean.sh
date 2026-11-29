@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT="/home/nonroot/extdir/gg/git/lumina_mm_conv"
+ROOT="/home/nonroot/extdir/gg/git/app_dev_harness"
 DO_ANDROID=0
 
 usage() {
