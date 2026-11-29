@@ -1,47 +1,24 @@
-#!/usr/bin/env bash
-set -euo pipefail
-
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BUILD_SCRIPT="$SCRIPT_DIR/build.sh"
-SETUP_SCRIPT="$SCRIPT_DIR/setup.sh"
-LOG_DIR="$PWD/log"
-FILENAME="$(basename "$BUILD_SCRIPT")"
-
-if [[ ! -x "$BUILD_SCRIPT" ]]; then
-  echo "Build script not found or not executable: $BUILD_SCRIPT"
-  exit 1
-fi
-
-if [[ ! -x "$SETUP_SCRIPT" ]]; then
-  echo "Setup script not found or not executable: $SETUP_SCRIPT"
-  exit 1
-fi
-
+set -x
+LOG_DIR=log
 mkdir -p "$LOG_DIR"
+idx=0
+LIMIT=5
+while [[ $idx -lt $LIMIT ]] ; do
+    idx=$((idx + 1))
+    none_exist=1
+    for FILENAME in setup build run; do
+        if [[ -f $LOG_DIR/$FILENAME-$idx.log ]] ; then
+            none_exist=0
+            continue 
+        fi
+    done
+    if [[ $none_exist -eq 1 ]] ; then break ; fi
+done 
 
-index=0
-while [[ -e "$LOG_DIR/$FILENAME-$index.log" ]]; do
-  index=$((index + 1))
+if [[ $idx -eq $LIMIT ]] ; then exit 1; fi
+
+for i in setup build run ; do
+    [[ -f $i-$idx.log ]] && exit 1 
+    echo ./$i.py 2>&1 | tee log/$i-$idx.log
+    [[ $? -eq 0 ]] || exit 1
 done
-
-LOG_FILE="$LOG_DIR/$FILENAME-$index.log"
-echo "Writing build log to: $LOG_FILE"
-
-(
-  cd "$SCRIPT_DIR"
-  echo "=== Running setup.sh ==="
-  "$SETUP_SCRIPT"
-  if [[ -f "$SCRIPT_DIR/.setup.env" ]]; then
-    # shellcheck disable=SC1091
-    source "$SCRIPT_DIR/.setup.env"
-  fi
-  echo "=== Running build.sh ==="
-  "$BUILD_SCRIPT" "$@"
-  if [[ "$(uname -s)" == "Darwin" ]]; then
-    echo "=== build.sh succeeded; launching iOS app (Apple host; Android skipped) ==="
-    npm run ios
-  else
-    echo "=== build.sh succeeded; launching Android app ==="
-    npm run android
-  fi
-) >"$LOG_FILE" 2>&1
