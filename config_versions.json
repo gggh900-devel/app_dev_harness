@@ -67,11 +67,7 @@
           "setup_version": 5,
           "cmdline_tools_build": "13114758",
           "avd": {
-<<<<<<< HEAD
-            "name": "helloworld",
-=======
             "name": "helloworld_app_dev",
->>>>>>> dev
             "device": "pixel_4",
             "system_image": "system-images;android-30;google_apis;x86_64"
           },
@@ -130,11 +126,7 @@
           "setup_version": 5,
           "cmdline_tools_build": "13114758",
           "avd": {
-<<<<<<< HEAD
-            "name": "helloworld",
-=======
             "name": "helloworld_app_dev",
->>>>>>> dev
             "device": "pixel_4",
             "system_image": "system-images;android-30;google_apis;x86_64"
           },
@@ -195,11 +187,7 @@
       "setup_version": 5,
       "cmdline_tools_build": "13114758",
       "avd": {
-<<<<<<< HEAD
-        "name": "helloworld",
-=======
         "name": "helloworld_app_dev",
->>>>>>> dev
         "device": "pixel_4",
         "system_image": "system-images;android-30;google_apis;x86_64"
       },
