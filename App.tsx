@@ -21,6 +21,7 @@ function App() {
     <View>
       <Text>{process.env.REACT_PROJ_NAME}</Text>
     </View>
+    </View>
   );
 }
 
