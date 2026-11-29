@@ -14,9 +14,9 @@ if linkage != nil
   use_frameworks! :linkage => linkage.to_sym
 end
 
-project 'helloworld_app_dev.xcodeproj'
+project "#{ENV['REACT_PROJ_NAME']}.xcodeproj"
 
-target 'LuminaMMConvTmp' do
+target ENV['REACT_PROJ_NAME'] do
   config = use_native_modules!
 
   use_react_native!(
