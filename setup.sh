@@ -125,6 +125,7 @@ print(f"SETUP_VERSION={shlex.quote(str(c['setup_version']))}")
 print(f"JDK_VERSION={shlex.quote(str(pkgs['java_major']))}")
 print(f"CMDLINE_TOOLS_BUILD={shlex.quote(str(c['cmdline_tools_build']))}")
 print(f"AVD_NAME={shlex.quote(c['avd']['name'])}")
+print(f"REACT_PROJ_NAME={shlex.quote(c['avd']['name'])}")
 print(f"AVD_DEVICE={shlex.quote(c['avd']['device'])}")
 print(f"AVD_SYSTEM_IMAGE={shlex.quote(c['avd']['system_image'])}")
 print(f"POD_INSTALL={'1' if pkgs.get('pod') else '0'}")
@@ -561,6 +562,7 @@ function write_env_file() {
 # Apple host (Darwin): Android SDK setup skipped.
 # ~/.local/bin: python shim for build.sh job_ios
 export PATH="\${HOME}/.local/bin:/opt/homebrew/bin:/usr/local/bin:\$PATH"
+export REACT_PROJ_NAME="${REACT_PROJ_NAME}"
 EOF
       log "Wrote Apple/iOS environment exports to ${ROOT}/.setup.env (Android skipped)."
       return 0
@@ -572,6 +574,7 @@ EOF
 export ANDROID_HOME="${ANDROID_HOME}"
 export ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT}"
 export JAVA_HOME="${JAVA_HOME}"
+export REACT_PROJ_NAME="${REACT_PROJ_NAME}"
 EOF
   if [[ "$ADB_INSTALL_MODE" == "zip" ]]; then
     cat >> "${ROOT}/.setup.env" <<EOF

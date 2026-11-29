@@ -3,6 +3,15 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+# Source .setup.env so REACT_PROJ_NAME is set.
+# Same early source build.sh uses before project paths.
+# set -u then expands that name in later commands.
+
+if [[ -f "$ROOT/.setup.env" ]]; then
+  # shellcheck disable=SC1091
+  source "$ROOT/.setup.env"
+fi
+
 PLATFORM="auto"
 EMU_REQUESTED=0
 EMU_GPU=""
@@ -116,11 +125,11 @@ if [[ -n "$MOUNT_SIZE" ]]; then
     echo "Unsupported --mount_size: $MOUNT_SIZE (use e.g. 64G, 512M, 64GB, 512MB)"
     exit 1
   fi
-  MOUNT_SDCARD_IMG="/tmp/app_dev_harness_mount_${MOUNT_SIZE_NORM}.img"
+  MOUNT_SDCARD_IMG="/tmp/${REACT_PROJ_NAME}_mount_${MOUNT_SIZE_NORM}.img"
 fi
 
-AVD_NAME="${AVD_NAME:-helloworld_app_dev}"
-ANDROID_PKG="${ANDROID_PKG:-com.app_dev_harness}"
+AVD_NAME="${AVD_NAME:-$REACT_PROJ_NAME}"
+ANDROID_PKG="${ANDROID_PKG:-com.${REACT_PROJ_NAME}}"
 ANDROID_ACTIVITY="${ANDROID_ACTIVITY:-.MainActivity}"
 
 function is_apple_host() {
@@ -163,7 +172,7 @@ function start_android_emulator_if_needed() {
       emu_extra=( -sdcard "$MOUNT_SDCARD_IMG" )
     fi
     nohup emulator -avd "$AVD_NAME" -no-snapshot -gpu "${EMU_GPU:-swiftshader_indirect}" -no-boot-anim \
-      "${emu_extra[@]}" >/tmp/app_dev_harness_emulator.log 2>&1 &
+      "${emu_extra[@]}" >/tmp/${REACT_PROJ_NAME}_emulator.log 2>&1 &
 
     echo "Waiting for emulator to appear in adb..."
     timeout 240 bash -c 'until adb devices | awk "NR>1 && \$2==\"device\"{ok=1} END{exit(ok?0:1)}"; do sleep 3; done'
@@ -195,7 +204,7 @@ function ensure_metro() {
     return 0
   fi
   echo "Starting Metro in background..."
-  nohup npm start -- --port 8081 >/tmp/app_dev_harness_metro.log 2>&1 &
+  nohup npm start -- --port 8081 >/tmp/${REACT_PROJ_NAME}_metro.log 2>&1 &
   timeout 90 bash -c \
     'until curl -sf http://127.0.0.1:8081/status 2>/dev/null | grep -q "packager-status:running"; do sleep 1; done'
 }

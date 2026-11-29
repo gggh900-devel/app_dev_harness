@@ -114,6 +114,7 @@ def load_config():
     global JDK_VERSION
     global CMDLINE_TOOLS_BUILD
     global AVD_NAME
+    global REACT_PROJ_NAME
     global AVD_DEVICE
     global AVD_SYSTEM_IMAGE
     global POD_INSTALL
@@ -238,6 +239,8 @@ def load_config():
     JDK_VERSION = str(pkgs["java_major"])
     CMDLINE_TOOLS_BUILD = str(c["cmdline_tools_build"])
     AVD_NAME = c["avd"]["name"]
+    REACT_PROJ_NAME = c["avd"]["name"]
+    os.environ["REACT_PROJ_NAME"] = REACT_PROJ_NAME
     AVD_DEVICE = c["avd"]["device"]
     AVD_SYSTEM_IMAGE = c["avd"]["system_image"]
     POD_INSTALL = "1" if pkgs.get("pod") else "0"
@@ -791,6 +794,7 @@ def write_env_file():
                 "# Apple host (Darwin): Android SDK setup skipped.\n"
                 "# ~/.local/bin: python shim for build.sh job_ios\n"
                 'export PATH="${HOME}/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"\n'
+                'export REACT_PROJ_NAME="' + REACT_PROJ_NAME + '"\n'
             )
         log(
             "Wrote Apple/iOS environment exports to "
@@ -803,6 +807,7 @@ def write_env_file():
         f.write('export ANDROID_HOME="' + ANDROID_HOME + '"\n')
         f.write('export ANDROID_SDK_ROOT="' + ANDROID_SDK_ROOT + '"\n')
         f.write('export JAVA_HOME="' + JAVA_HOME + '"\n')
+        f.write('export REACT_PROJ_NAME="' + REACT_PROJ_NAME + '"\n')
     if ADB_INSTALL_MODE == "zip":
         with open(os.path.join(ROOT, ".setup.env"), "a") as f:
             f.write(

@@ -95,8 +95,8 @@ function job_ios() {
   )
 
   xcodebuild \
-    -workspace "$ROOT/ios/app_dev_harness.xcworkspace" \
-    -scheme app_dev_harness \
+    -workspace "$ROOT/ios/${REACT_PROJ_NAME}.xcworkspace" \
+    -scheme "${REACT_PROJ_NAME}" \
     -configuration Release \
     -sdk iphonesimulator \
     -derivedDataPath "$ROOT/build/derived-ios" \

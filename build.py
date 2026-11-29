@@ -251,9 +251,9 @@ def job_ios():
         [
             "xcodebuild",
             "-workspace",
-            os.path.join(ROOT, "ios", "app_dev_harness.xcworkspace"),
+            os.path.join(ROOT, "ios", os.environ["REACT_PROJ_NAME"] + ".xcworkspace"),
             "-scheme",
-            "app_dev_harness",
+            os.environ["REACT_PROJ_NAME"],
             "-configuration",
             "Release",
             "-sdk",
