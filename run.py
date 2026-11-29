@@ -15,6 +15,26 @@ MOUNT_SIZE = ""
 MOUNT_SIZE_NORM = ""
 MOUNT_SDCARD_IMG = ""
 
+# Source .setup.env into this process the same way bash source does
+# Runs a bash snippet that prints KEY=VALUE after sourcing
+# Then applies each KEY into os.environ
+
+if os.path.isfile(os.path.join(ROOT, ".setup.env")):
+    env_blob = subprocess.check_output(
+        [
+            "bash",
+            "-c",
+            'set -a; source "$1"; set +a; env -0',
+            "bash",
+            os.path.join(ROOT, ".setup.env"),
+        ]
+    )
+    for entry in env_blob.split(b"\0"):
+        if not entry or b"=" not in entry:
+            continue
+        k, _, v = entry.partition(b"=")
+        os.environ[k.decode()] = v.decode()
+
 while len(sys.argv) > 1:
     if sys.argv[1] in ("auto", "android", "ios"):
         PLATFORM = sys.argv[1]
@@ -113,11 +133,11 @@ if MOUNT_SIZE != "":
             % MOUNT_SIZE
         )
         sys.exit(1)
-    MOUNT_SDCARD_IMG = "/tmp/helloworld_mount_%s.img" % MOUNT_SIZE_NORM
+    MOUNT_SDCARD_IMG = "/tmp/%s_mount_%s.img" % (os.environ["REACT_PROJ_NAME"], MOUNT_SIZE_NORM)
 
-AVD_NAME = os.environ["AVD_NAME"] if "AVD_NAME" in os.environ else "helloworld"
+AVD_NAME = os.environ["AVD_NAME"] if "AVD_NAME" in os.environ else os.environ["REACT_PROJ_NAME"]
 ANDROID_PKG = (
-    os.environ["ANDROID_PKG"] if "ANDROID_PKG" in os.environ else "com.helloworld"
+    os.environ["ANDROID_PKG"] if "ANDROID_PKG" in os.environ else "com." + os.environ["REACT_PROJ_NAME"]
 )
 ANDROID_ACTIVITY = (
     os.environ["ANDROID_ACTIVITY"] if "ANDROID_ACTIVITY" in os.environ else ".MainActivity"
@@ -214,7 +234,7 @@ def start_android_emulator_if_needed():
                 )
             emu_extra = ["-sdcard", MOUNT_SDCARD_IMG]
 
-        # nohup emulator ... >/tmp/luminconv_emulator.log 2>&1 &
+        # nohup emulator ... >/tmp/${REACT_PROJ_NAME}_emulator.log 2>&1 &
         # Same flags as run.sh including optional emu_extra sdcard
         # Then wait with the same timeout/adb until loops
 
@@ -222,7 +242,7 @@ def start_android_emulator_if_needed():
             [
                 "bash",
                 "-c",
-                'nohup emulator -avd "$1" -no-snapshot -gpu "$2" -no-boot-anim "${@:3}" >/tmp/luminconv_emulator.log 2>&1 &',
+                'nohup emulator -avd "$1" -no-snapshot -gpu "$2" -no-boot-anim "${@:3}" >/tmp/${REACT_PROJ_NAME}_emulator.log 2>&1 &',
                 "bash",
                 AVD_NAME,
                 EMU_GPU if EMU_GPU != "" else "swiftshader_indirect",
@@ -302,7 +322,7 @@ def ensure_metro():
         return
     print("Starting Metro in background...")
 
-    # nohup npm start -- --port 8081 >/tmp/luminconv_metro.log 2>&1 &
+    # nohup npm start -- --port 8081 >/tmp/${REACT_PROJ_NAME}_metro.log 2>&1 &
     # Then the same timeout 90 until curl|grep packager-status loop
     # Fails the script if timeout exits non-zero
 
@@ -310,7 +330,7 @@ def ensure_metro():
         [
             "bash",
             "-c",
-            "nohup npm start -- --port 8081 >/tmp/luminconv_metro.log 2>&1 &",
+            "nohup npm start -- --port 8081 >/tmp/${REACT_PROJ_NAME}_metro.log 2>&1 &",
         ],
         check=True,
     )

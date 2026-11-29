@@ -14,7 +14,9 @@ if linkage != nil
   use_frameworks! :linkage => linkage.to_sym
 end
 
-target 'helloworld' do
+project "#{ENV['REACT_PROJ_NAME']}.xcodeproj"
+
+target ENV['REACT_PROJ_NAME'] do
   config = use_native_modules!
 
   use_react_native!(

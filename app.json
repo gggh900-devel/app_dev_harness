@@ -1,4 +1,9 @@
 {
+<<<<<<< HEAD
   "name": "helloworld",
   "displayName": "helloworld"
+=======
+  "name": "app_dev_harness",
+  "displayName": "app_dev_harness"
+>>>>>>> dev
 }
