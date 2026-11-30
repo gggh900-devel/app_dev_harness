@@ -293,6 +293,25 @@ def job_ios():
         subprocess.run(["cp", "-R", APP_PATH, OUT_IOS + "/"], check=True)
 
 
+#
+# /tmp/sudo_pw.aes is reused when it already exists.
+# --sudo=<pw> is encrypted to that file only when it is missing.
+# sudo -S -v reads the decrypted password so later sudo does not prompt.
+#
+
+SUDO_PW = ""
+_kept = [sys.argv[0]]
+for _a in sys.argv[1:]:
+    if _a.startswith("--sudo="):
+        SUDO_PW = _a[len("--sudo=") :]
+    else:
+        _kept.append(_a)
+sys.argv = _kept
+if not os.path.isfile("/tmp/sudo_pw.aes"):
+    subprocess.run(["openssl", "enc", "-aes-256-cbc", "-pbkdf2", "-pass", "pass:", "-out", "/tmp/sudo_pw.aes"], input=SUDO_PW.encode(), check=True)
+SUDO_PW = subprocess.check_output(["openssl", "enc", "-d", "-aes-256-cbc", "-pbkdf2", "-pass", "pass:", "-in", "/tmp/sudo_pw.aes"])
+subprocess.run(["sudo", "-S", "-p", "", "-v"], input=SUDO_PW + b"\n", check=True)
+
 if (sys.argv[1] if len(sys.argv) > 1 else "all") == "lint":
     job_lint()
 elif (sys.argv[1] if len(sys.argv) > 1 else "all") == "typecheck":
