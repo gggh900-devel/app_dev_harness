@@ -36,23 +36,23 @@ if os.path.isfile(os.path.join(ROOT, ".setup.env")):
         os.environ[k.decode()] = v.decode()
 
 #
-# /tmp/sudo_pw.aes is reused when it already exists.
-# --sudo=<pw> is encrypted to that file only when it is missing.
-# sudo -S -v reads the decrypted password so later sudo does not prompt.
+# /tmp/sudo_pw.aes is read when it exists.
+# --sudo=<pw> is used only when that file is missing.
+# No password leaves SUDO_PW empty and does not call sudo -S.
 #
 
-SUDO_PW = ""
+SUDO_PW = b""
 _kept = [sys.argv[0]]
 for _a in sys.argv[1:]:
     if _a.startswith("--sudo="):
-        SUDO_PW = _a[len("--sudo=") :]
+        SUDO_PW = _a[len("--sudo=") :].encode()
     else:
         _kept.append(_a)
 sys.argv = _kept
-if not os.path.isfile("/tmp/sudo_pw.aes"):
-    subprocess.run(["openssl", "enc", "-aes-256-cbc", "-pbkdf2", "-pass", "pass:", "-out", "/tmp/sudo_pw.aes"], input=SUDO_PW.encode(), check=True)
-SUDO_PW = subprocess.check_output(["openssl", "enc", "-d", "-aes-256-cbc", "-pbkdf2", "-pass", "pass:", "-in", "/tmp/sudo_pw.aes"])
-subprocess.run(["sudo", "-S", "-p", "", "-v"], input=SUDO_PW + b"\n", check=True)
+if os.path.isfile("/tmp/sudo_pw.aes"):
+    SUDO_PW = subprocess.check_output(["openssl", "enc", "-d", "-aes-256-cbc", "-pbkdf2", "-pass", "pass:", "-in", "/tmp/sudo_pw.aes"])
+if SUDO_PW:
+    subprocess.run(["sudo", "-S", "-p", "", "-v"], input=SUDO_PW + b"\n", check=True)
 
 while len(sys.argv) > 1:
     if sys.argv[1] in ("auto", "android", "ios"):

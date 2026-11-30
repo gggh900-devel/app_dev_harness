@@ -567,10 +567,12 @@ def install_linux_packages():
         q_pkg.append("ios")
 
     if pm == "apt":
-        if shutil.which("sudo"):
-            subprocess.check_call(["sudo", "-S", "-p", "", "apt-get", "update", "-y"], input=SUDO_PW + b"\n")
-        else:
-            subprocess.check_call(["apt-get", "update", "-y"])
+        cmd = ["apt-get", "update", "-y"]
+        if shutil.which("sudo") and SUDO_PW:
+            cmd = ["sudo", "-S", "-p", ""] + cmd
+        elif shutil.which("sudo"):
+            cmd = ["sudo"] + cmd
+        subprocess.run(cmd, input=(SUDO_PW + b"\n") if cmd[:2] == ["sudo", "-S"] else None, check=True)
     if len(BREW_PACKAGES) > 0:
         if not shutil.which("brew"):
             print("[setup] Homebrew not found. Install from https://brew.sh")
@@ -589,25 +591,26 @@ def install_linux_packages():
         #
 
         if kind == "dnf":
-            if shutil.which("sudo"):
-                subprocess.check_call(
-                    ["sudo", "-S", "-p", "", "dnf", "install", "-y", "--setopt=skip_if_unavailable=True", pkg],
-                    input=SUDO_PW + b"\n",
-                )
-            else:
-                subprocess.check_call(
-                    ["dnf", "install", "-y", "--setopt=skip_if_unavailable=True", pkg]
-                )
+            cmd = ["dnf", "install", "-y", "--setopt=skip_if_unavailable=True", pkg]
+            if shutil.which("sudo") and SUDO_PW:
+                cmd = ["sudo", "-S", "-p", ""] + cmd
+            elif shutil.which("sudo"):
+                cmd = ["sudo"] + cmd
+            subprocess.run(cmd, input=(SUDO_PW + b"\n") if cmd[:2] == ["sudo", "-S"] else None, check=True)
         elif kind == "apt":
-            if shutil.which("sudo"):
-                subprocess.check_call(["sudo", "-S", "-p", "", "apt-get", "install", "-y", pkg], input=SUDO_PW + b"\n")
-            else:
-                subprocess.check_call(["apt-get", "install", "-y", pkg])
+            cmd = ["apt-get", "install", "-y", pkg]
+            if shutil.which("sudo") and SUDO_PW:
+                cmd = ["sudo", "-S", "-p", ""] + cmd
+            elif shutil.which("sudo"):
+                cmd = ["sudo"] + cmd
+            subprocess.run(cmd, input=(SUDO_PW + b"\n") if cmd[:2] == ["sudo", "-S"] else None, check=True)
         elif kind == "pacman":
-            if shutil.which("sudo"):
-                subprocess.check_call(["sudo", "-S", "-p", "", "pacman", "-Sy", "--noconfirm", pkg], input=SUDO_PW + b"\n")
-            else:
-                subprocess.check_call(["pacman", "-Sy", "--noconfirm", pkg])
+            cmd = ["pacman", "-Sy", "--noconfirm", pkg]
+            if shutil.which("sudo") and SUDO_PW:
+                cmd = ["sudo", "-S", "-p", ""] + cmd
+            elif shutil.which("sudo"):
+                cmd = ["sudo"] + cmd
+            subprocess.run(cmd, input=(SUDO_PW + b"\n") if cmd[:2] == ["sudo", "-S"] else None, check=True)
         elif kind == "pip":
             pip_bin = shutil.which("pip3") or shutil.which("pip") or ""
             if pip_bin == "":
@@ -750,10 +753,12 @@ def install_linux_packages():
             xcode_dev = "/Applications/Xcode.app/Contents/Developer"
             if os.path.isdir(xcode_dev):
                 print("[setup] Switching xcode-select to " + xcode_dev + ".")
-                if shutil.which("sudo"):
-                    subprocess.check_call(["sudo", "-S", "-p", "", "xcode-select", "-s", xcode_dev], input=SUDO_PW + b"\n")
-                else:
-                    subprocess.check_call(["xcode-select", "-s", xcode_dev])
+                cmd = ["xcode-select", "-s", xcode_dev]
+                if shutil.which("sudo") and SUDO_PW:
+                    cmd = ["sudo", "-S", "-p", ""] + cmd
+                elif shutil.which("sudo"):
+                    cmd = ["sudo"] + cmd
+                subprocess.run(cmd, input=(SUDO_PW + b"\n") if cmd[:2] == ["sudo", "-S"] else None, check=True)
             else:
                 print("[setup] Xcode.app not found at /Applications/Xcode.app.")
                 sys.exit(1)
@@ -885,16 +890,20 @@ def install_linux_packages():
 
         adb_src = os.path.join(ANDROID_HOME, "platform-tools", "adb")
         if os.access(adb_src, os.X_OK):
-            if shutil.which("sudo"):
-                subprocess.check_call(["sudo", "-S", "-p", "", "ln", "-sfn", adb_src, "/usr/bin/adb"], input=SUDO_PW + b"\n")
-            else:
-                subprocess.check_call(["ln", "-sfn", adb_src, "/usr/bin/adb"])
+            cmd = ["ln", "-sfn", adb_src, "/usr/bin/adb"]
+            if shutil.which("sudo") and SUDO_PW:
+                cmd = ["sudo", "-S", "-p", ""] + cmd
+            elif shutil.which("sudo"):
+                cmd = ["sudo"] + cmd
+            subprocess.run(cmd, input=(SUDO_PW + b"\n") if cmd[:2] == ["sudo", "-S"] else None, check=True)
         emu_src = os.path.join(ANDROID_HOME, "emulator", "emulator")
         if os.access(emu_src, os.X_OK):
-            if shutil.which("sudo"):
-                subprocess.check_call(["sudo", "-S", "-p", "", "ln", "-sfn", emu_src, "/usr/bin/emulator"], input=SUDO_PW + b"\n")
-            else:
-                subprocess.check_call(["ln", "-sfn", emu_src, "/usr/bin/emulator"])
+            cmd = ["ln", "-sfn", emu_src, "/usr/bin/emulator"]
+            if shutil.which("sudo") and SUDO_PW:
+                cmd = ["sudo", "-S", "-p", ""] + cmd
+            elif shutil.which("sudo"):
+                cmd = ["sudo"] + cmd
+            subprocess.run(cmd, input=(SUDO_PW + b"\n") if cmd[:2] == ["sudo", "-S"] else None, check=True)
 
 
 #
@@ -1307,22 +1316,22 @@ def setup_summary():
 
 
 #
-# /tmp/sudo_pw.aes is reused when it already exists.
-# --sudo=<pw> is encrypted to that file only when it is missing.
-# sudo -S -v reads the decrypted password so later sudo does not prompt.
+# /tmp/sudo_pw.aes is read when it exists.
+# --sudo=<pw> is used only when that file is missing.
+# No password leaves SUDO_PW empty and does not call sudo -S.
 #
 
-SUDO_PW = ""
+SUDO_PW = b""
 _kept = [sys.argv[0]]
 for _a in sys.argv[1:]:
     if _a.startswith("--sudo="):
-        SUDO_PW = _a[len("--sudo=") :]
+        SUDO_PW = _a[len("--sudo=") :].encode()
     else:
         _kept.append(_a)
 sys.argv = _kept
-if not os.path.isfile("/tmp/sudo_pw.aes"):
-    subprocess.run(["openssl", "enc", "-aes-256-cbc", "-pbkdf2", "-pass", "pass:", "-out", "/tmp/sudo_pw.aes"], input=SUDO_PW.encode(), check=True)
-SUDO_PW = subprocess.check_output(["openssl", "enc", "-d", "-aes-256-cbc", "-pbkdf2", "-pass", "pass:", "-in", "/tmp/sudo_pw.aes"])
-subprocess.run(["sudo", "-S", "-p", "", "-v"], input=SUDO_PW + b"\n", check=True)
+if os.path.isfile("/tmp/sudo_pw.aes"):
+    SUDO_PW = subprocess.check_output(["openssl", "enc", "-d", "-aes-256-cbc", "-pbkdf2", "-pass", "pass:", "-in", "/tmp/sudo_pw.aes"])
+if SUDO_PW:
+    subprocess.run(["sudo", "-S", "-p", "", "-v"], input=SUDO_PW + b"\n", check=True)
 
 main(*sys.argv[1:])
