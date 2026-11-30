@@ -6,7 +6,6 @@ import re
 import shutil
 import subprocess
 import sys
-import urllib.request
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OS = os.uname().sysname
@@ -127,6 +126,9 @@ def load_config():
     global NPM_ENSURE_PACKAGES
     global BREW_PACKAGES
     global GEM_PACKAGES
+    global NPM_VERSIONS
+    global FOOJAY_VERSION
+    global PLATFORM_TOOLS
 
     if not os.path.isfile(CONFIG_JSON):
         log("Missing " + CONFIG_JSON)
@@ -185,7 +187,8 @@ def load_config():
     #
 
     with open(CONFIG_JSON, "r") as f:
-        cfg = json.load(f)["OS"]
+        cfg_root = json.load(f)
+    cfg = cfg_root["OS"]
 
     matched = None
     matched_snapshot = ""
@@ -253,6 +256,116 @@ def load_config():
     NPM_ENSURE_PACKAGES = [str(x) for x in pkgs.get("npm_ensure", [])]
     BREW_PACKAGES = [str(x) for x in pkgs.get("brew", [])]
     GEM_PACKAGES = [str(x) for x in pkgs.get("gem", [])]
+
+    ios_ver = cfg_root["ios"]
+    android_ver = cfg_root["android"]
+    NPM_VERSIONS = {}
+    NPM_VERSIONS.update(ios_ver["npm"])
+    NPM_VERSIONS.update(android_ver["npm"])
+    FOOJAY_VERSION = str(android_ver["foojay"])
+    PLATFORM_TOOLS = str(android_ver["platform-tools"])
+
+    #
+    # Copy loaded ios and android npm versions into package.json.
+    # Names stay in package.json. Version strings come only from this load.
+    # engines.node is the loaded ios node value.
+    #
+
+    pkg_path = os.path.join(ROOT, "package.json")
+    with open(pkg_path, "r") as f:
+        pkg_doc = json.load(f)
+    for section in ("dependencies", "devDependencies"):
+        for name in pkg_doc[section]:
+            pkg_doc[section][name] = NPM_VERSIONS[name]
+    pkg_doc["engines"]["node"] = str(ios_ver["node"])
+    with open(pkg_path, "w") as f:
+        json.dump(pkg_doc, f, indent=2)
+        f.write("\n")
+
+    #
+    # Copy loaded android versions into the gradle files.
+    # Assignment keys stay in those files. Numbers come only from this load.
+    # Wrapper, ndk, sdk, kotlin, and jsc are included.
+    #
+
+    gradle_path = os.path.join(ROOT, "android", "build.gradle")
+    with open(gradle_path, "r") as f:
+        gradle_text = f.read()
+    gradle_text = re.sub(
+        r'buildToolsVersion = "[^"]*"',
+        'buildToolsVersion = "' + str(android_ver["buildToolsVersion"]) + '"',
+        gradle_text,
+        count=1,
+    )
+    gradle_text = re.sub(
+        r"minSdkVersion = \d+",
+        "minSdkVersion = " + str(android_ver["minSdkVersion"]),
+        gradle_text,
+        count=1,
+    )
+    gradle_text = re.sub(
+        r"compileSdkVersion = \d+",
+        "compileSdkVersion = " + str(android_ver["compileSdkVersion"]),
+        gradle_text,
+        count=1,
+    )
+    gradle_text = re.sub(
+        r"targetSdkVersion = \d+",
+        "targetSdkVersion = " + str(android_ver["targetSdkVersion"]),
+        gradle_text,
+        count=1,
+    )
+    gradle_text = re.sub(
+        r'ndkVersion = "[^"]*"',
+        'ndkVersion = "' + str(android_ver["ndk"]) + '"',
+        gradle_text,
+        count=1,
+    )
+    gradle_text = re.sub(
+        r'kotlinVersion = "[^"]*"',
+        'kotlinVersion = "' + str(android_ver["kotlin"]) + '"',
+        gradle_text,
+        count=1,
+    )
+    with open(gradle_path, "w") as f:
+        f.write(gradle_text)
+
+    #
+    # Copy the loaded Gradle distribution version into the wrapper.
+    # The zip name is the only version field in that properties file.
+    # The number comes from android.gradle.
+    #
+
+    wrapper_path = os.path.join(ROOT, "android", "gradle", "wrapper", "gradle-wrapper.properties")
+    with open(wrapper_path, "r") as f:
+        wrapper_text = f.read()
+    wrapper_text = re.sub(
+        r"gradle-[0-9.]+-bin\.zip",
+        "gradle-" + str(android_ver["gradle"]) + "-bin.zip",
+        wrapper_text,
+        count=1,
+    )
+    with open(wrapper_path, "w") as f:
+        f.write(wrapper_text)
+
+    #
+    # Copy the loaded JSC coordinate into the app gradle file.
+    # The def jscFlavor line is the version field.
+    # The coordinate comes from android.jsc.
+    #
+
+    app_gradle_path = os.path.join(ROOT, "android", "app", "build.gradle")
+    with open(app_gradle_path, "r") as f:
+        app_gradle_text = f.read()
+    app_gradle_text = re.sub(
+        r"def jscFlavor = '[^']*'",
+        "def jscFlavor = '" + str(android_ver["jsc"]) + "'",
+        app_gradle_text,
+        count=1,
+    )
+    with open(app_gradle_path, "w") as f:
+        f.write(app_gradle_text)
+
 
     if "AVD_NAME_OVERRIDE" in os.environ:
         AVD_NAME = os.environ["AVD_NAME_OVERRIDE"]
@@ -436,7 +549,7 @@ def install_linux_packages():
         q_pkg.append(CMDLINE_TOOLS_BUILD)
         if ADB_INSTALL_MODE == "zip":
             q_kind.append("sdk")
-            q_pkg.append("platform-tools")
+            q_pkg.append(PLATFORM_TOOLS)
         for pkg in SDK_PACKAGES:
             q_kind.append("sdk")
             q_pkg.append(pkg)
@@ -583,7 +696,16 @@ def install_linux_packages():
                 sys.exit(1)
         elif kind == "npm_ensure":
             if not os.path.isdir(os.path.join(ROOT, "node_modules", pkg)):
-                subprocess.check_call(["npm", "install", pkg], cwd=ROOT)
+
+                #
+                # Install the ensured package at the loaded version.
+                # The version string was stored by load_config.
+                # The package name is the node_modules directory name.
+                #
+
+                subprocess.check_call(
+                    ["npm", "install", pkg + "@" + NPM_VERSIONS[pkg]], cwd=ROOT
+                )
         elif kind == "gem":
             subprocess.run(["gem", "install", pkg, "--user-install"], check=False)
         elif kind == "pod":
@@ -880,35 +1002,6 @@ def write_env_file():
 # input:
 #   None - no parameters
 # output:
-#   version - Foojay resolver release version string, or None on failure
-#
-def resolve_latest_foojay_version():
-    metadata_url = (
-        "https://plugins.gradle.org/m2/org/gradle/toolchains/"
-        "foojay-resolver-convention/"
-        "org.gradle.toolchains.foojay-resolver-convention.gradle.plugin/"
-        "maven-metadata.xml"
-    )
-
-    try:
-        with urllib.request.urlopen(metadata_url) as resp:
-            metadata = resp.read().decode("utf-8")
-    except Exception:
-        log("Unable to query Foojay resolver metadata.")
-        return None
-
-    m = re.search(r"<release>([^<]+)</release>", metadata)
-    version = m.group(1) if m else ""
-    if version == "":
-        log("Foojay resolver metadata contains no release version.")
-        return None
-    return version
-
-
-#
-# input:
-#   None - no parameters
-# output:
 #   None - patches settings.gradle.kts in place or no-ops
 #
 def patch_react_native_foojay_resolver():
@@ -923,7 +1016,7 @@ def patch_react_native_foojay_resolver():
     if not re.search(r"org\.gradle\.toolchains\.foojay-resolver-convention", text):
         return
 
-    version = resolve_latest_foojay_version()
+    version = FOOJAY_VERSION
     if version is None:
         sys.exit(1)
     log("Using Foojay resolver release " + version + ".")
