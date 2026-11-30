@@ -53,9 +53,10 @@ while [[ $# -gt 0 ]]; do
     shift
 done
 
+
 if [[ ! -f /tmp/sudo_pw.aes ]] ; then
     sudo_pw_try=0
-
+    CONFIG_SUDO_PW_RETRY=3
     while [[ $sudo_pw_try -lt $CONFIG_SUDO_PW_RETRY ]] ; do
         if [[ $LINUX_INIT_CMDLINE_SUDO_PW_SET -eq 1 ]] ; then
             SUDO_PW="$LINUX_INIT_CMDLINE_SUDO_PW"
