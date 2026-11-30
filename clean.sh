@@ -1,11 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-<<<<<<< HEAD
-ROOT="/home/nonroot/extdir/gg/git/helloworld"
-=======
 ROOT="/home/nonroot/extdir/gg/git/app_dev_harness"
->>>>>>> dev
 DO_ANDROID=0
 
 usage() {

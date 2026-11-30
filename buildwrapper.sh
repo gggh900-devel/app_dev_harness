@@ -2,7 +2,7 @@ set -x
 LOG_DIR=log
 mkdir -p "$LOG_DIR"
 idx=0
-LIMIT=5
+LIMIT=10
 while [[ $idx -lt $LIMIT ]] ; do
     idx=$((idx + 1))
     none_exist=1
