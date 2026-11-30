@@ -9,6 +9,8 @@ usage() {
   echo "  --android  Full cleanup of Android build outputs and native CMake cache"
 }
 
+DO_ANDROID=0; DO_IOS=0
+
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --android) 
