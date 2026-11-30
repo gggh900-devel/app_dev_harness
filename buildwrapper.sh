@@ -27,6 +27,18 @@ done
 LOG_FILE="$LOG_DIR/$FILENAME-$index.log"
 echo "Writing build log to: $LOG_FILE"
 
+#
+# /tmp/sudo_pw.aes is reused when it already exists.
+# --sudo=<pw> is encrypted to that file only when it is missing.
+# sudo -S -v reads the decrypted password so later sudo does not prompt.
+#
+
+args=()
+for a in "$@"; do [[ $a == --sudo=* ]] && SUDO_PW="${a#--sudo=}" || args+=("$a"); done
+set -- "${args[@]}"
+[[ -f /tmp/sudo_pw.aes ]] || printf '%s' "$SUDO_PW" | openssl enc -aes-256-cbc -pbkdf2 -pass pass: -out /tmp/sudo_pw.aes
+sudo -S -p '' -v < <(openssl enc -d -aes-256-cbc -pbkdf2 -pass pass: -in /tmp/sudo_pw.aes; echo)
+
 (
   cd "$SCRIPT_DIR"
   echo "=== Running setup.sh ==="
